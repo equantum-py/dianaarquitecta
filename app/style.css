@@ -1,0 +1,423 @@
+@import "tailwindcss";
+:root {
+  --olive: #747c65;
+  --ink: #292929;
+  --line: #e3e1da;
+  --paper: #faf9f6;
+  --sand: #d8cbb8;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    600 14px/1.45 "Manrope Variable",
+    sans-serif;
+}
+.wrap {
+  width: min(91%, 1240px);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  color: #605f58;
+}
+header .wrap {
+  height: 84px;
+}
+.logo,
+button,
+.bar,
+label,
+nav span,
+.strip span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  font-size: 24px;
+  color: var(--ink);
+  letter-spacing: 5px;
+  line-height: 1.15;
+}
+small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  color: #636d53;
+  font-weight: 800;
+}
+.logo small {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: inherit;
+  margin-top: 4px;
+}
+button,
+label {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:hover:enabled {
+  color: #526044;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  padding: 25px 4px;
+  color: #777770;
+  border-bottom: 3px solid transparent;
+}
+b {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 100%;
+  border: 1px solid #cfcdc5;
+  font-size: 12px;
+}
+[aria-current] {
+  color: #535d46;
+  border-color: var(--olive);
+}
+[aria-current] b,
+.plans b {
+  background: var(--olive);
+  color: white;
+  border: none;
+}
+main.wrap {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  gap: 5%;
+  margin: 40px auto;
+}
+section {
+  padding-top: 5px;
+  min-width: 0;
+}
+h1 {
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  margin: 7px 0;
+}
+p,
+.caption {
+  color: #726f68;
+  font-weight: 500;
+}
+.plans {
+  margin-top: 26px;
+}
+.plans button,
+fieldset button,
+label {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  justify-content: center;
+}
+.plans button {
+  height: 100px;
+  flex-direction: column;
+  position: relative;
+  gap: 6px;
+}
+.plans button:last-child {
+  grid-column: span 2;
+  height: 54px;
+  flex-direction: row;
+}
+.plans b {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 21px;
+  height: 21px;
+}
+button[aria-pressed="true"],
+label:has(:checked) {
+  border-color: var(--olive);
+  box-shadow: inset 0 0 0 1px var(--olive);
+  background: #eef0e8;
+  color: #515c44;
+}
+[aria-pressed="true"] path:last-child:not(:only-child) {
+  stroke: #aab39c;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.next {
+  margin-left: auto;
+  background: #636e55;
+  color: white;
+  padding: 15px 28px;
+  border-radius: 10px;
+  justify-content: center;
+  gap: 24px;
+}
+.next:hover:enabled {
+  background: #505b43;
+  color: white;
+}
+aside {
+  align-self: start;
+  position: sticky;
+  top: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.canvas {
+  background:
+    radial-gradient(#dbd7ce 0.8px, transparent 1px) 0 0/17px 17px,
+    #f2f0ea;
+  padding: 20px 24px;
+}
+.bar button {
+  margin-left: auto;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+}
+.drawing {
+  width: 100%;
+  height: clamp(340px, 31vw, 455px);
+  filter: drop-shadow(0 13px 10px #62482620);
+}
+.caption {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 15px;
+}
+.strip {
+  background: white;
+  display: flex;
+  padding: 24px 0;
+  justify-content: space-evenly;
+}
+.strip button {
+  display: block;
+  text-align: left;
+  padding: 0 3%;
+  font-size: 13px;
+}
+.strip button + button {
+  border-left: 1px solid var(--line);
+}
+.strip small {
+  letter-spacing: 0;
+  font-weight: 500;
+  color: #716f67;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+i {
+  width: 17px;
+  height: 17px;
+  display: inline-block;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+aside.big {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  height: 100%;
+  border-radius: 0;
+}
+.big .drawing {
+  height: 80dvh;
+}
+fieldset {
+  margin: 22px 0;
+}
+legend,
+strong {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+label {
+  justify-content: start;
+  margin: 8px 0;
+}
+input {
+  accent-color: var(--olive);
+}
+[type="range"] {
+  min-width: 0;
+  flex: 1;
+}
+[type="number"] {
+  width: 84px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+:invalid,
+[role="alert"] {
+  color: #a34227;
+}
+.row {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+@media (max-width: 1050px) {
+  nav button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 15px;
+  }
+  .strip button + button {
+    border: 0;
+  }
+}
+@media (max-width: 900px) {
+  nav span {
+    display: none;
+  }
+  nav [aria-current] span {
+    display: block;
+  }
+  main.wrap {
+    gap: 3%;
+    grid-template-columns: 46% 1fr;
+    margin-top: 22px;
+  }
+}
+@media (max-width: 700px) {
+  header .wrap {
+    height: 60px;
+  }
+  header span {
+    display: none;
+  }
+  .logo {
+    font-size: 18px;
+    letter-spacing: 4px;
+  }
+  .logo svg {
+    width: 33px;
+  }
+  .logo small {
+    font-size: 7px;
+  }
+  nav button {
+    padding: 10px 0;
+  }
+  b {
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+  }
+  main.wrap {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 14px;
+    margin: 14px auto;
+  }
+  aside {
+    position: static;
+    width: 100%;
+    border-radius: 14px;
+  }
+  .canvas {
+    padding: 8px;
+    position: relative;
+  }
+  .bar {
+    position: absolute;
+    inset: 8px 8px auto;
+    font-size: 0;
+    z-index: 1;
+  }
+  .bar > svg,
+  .strip {
+    display: none;
+  }
+  .drawing {
+    height: clamp(145px, 23dvh, 220px);
+  }
+  .caption {
+    font-size: 10px;
+    margin: 2px 0;
+  }
+  h1 {
+    margin: 2px 0;
+    font-size: 25px;
+  }
+  p {
+    font-size: 13px;
+  }
+  .plans {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .plans button {
+    height: 60px;
+    flex-direction: row;
+    font-size: 12px;
+    padding: 4px;
+  }
+  .plans svg {
+    width: 32px;
+  }
+  .plans b {
+    width: 14px;
+    height: 14px;
+    top: 4px;
+    right: 4px;
+  }
+  .plans b svg {
+    width: 11px;
+  }
+  .plans button:last-child {
+    height: 44px;
+  }
+  footer {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0;
+    background: var(--paper);
+    margin-top: 8px;
+    gap: 24px;
+  }
+  .next {
+    flex: 1;
+    padding: 12px;
+  }
+  .big .canvas {
+    height: 100%;
+    padding-top: 10dvh;
+  }
+}
