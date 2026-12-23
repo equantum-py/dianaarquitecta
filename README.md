@@ -16,7 +16,7 @@ Sitio institucional con un configurador de cocinas de siete pasos en `/configura
 - `app/(site)` comparte cabecera, menú, pie y secciones. Navigation y Gallery gestionan el menú móvil y el carrusel. Las reglas de site.css se limitan a .institution y las del asistente a .configurator. Manrope se sirve localmente.
 - `app/seo.ts` centraliza rutas, dominio canónico, títulos, descripciones y Open Graph. Revisar el dominio si cambia producción. Sitemap y robots se generan desde `app/sitemap.ts` y `app/robots.ts`.
 - En `public/images` se guardan las capturas reales configurador.png (1440 px) y cocina.png (panel de vista previa en 390 px). Actualizarlas cuando cambie el asistente. Fotografías de referencia bajo [licencia Unsplash](https://unsplash.com/license): [fachada](https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3), [estudio](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d), [paisaje](https://images.unsplash.com/photo-1600607688969-a5bfcd646154) y [estructura](https://images.unsplash.com/photo-1497366754035-f200968a6e72).
-- Antes de identificar obras propias, sustituir las referencias de Gallery por fotografías autorizadas y textos confirmados. Diana debe validar presentación, servicios, datos profesionales, canales de contacto, redes y textos legales. No hay formularios ni enlaces a canales sin confirmar.
+- Antes de identificar obras propias, sustituir las referencias de Gallery por fotografías autorizadas y textos confirmados. Diana debe validar presentación, servicios, datos profesionales, canales de contacto, redes y textos legales. Los canales de contacto siguen deshabilitados.
 - Comprobar las seis rutas, enlaces al configurador, menú móvil y carrusel. Verificar la persistencia al regresar del sitio al asistente en el mismo navegador y dominio.
 
 ## Estructura del configurador
@@ -28,7 +28,7 @@ Sitio institucional con un configurador de cocinas de siete pasos en `/configura
 
 ## Presupuesto orientativo en guaraníes
 
-Todos los importes y factores son ficticios, sin validez comercial. El navegador recalcula con `estimate(kitchen, catalog)` de `app/budget.ts` en cada cambio. Solo se persiste la configuración, así que al recargar se usan las tarifas vigentes en el código. `app/BudgetView.tsx` presenta el rango y el desglose. `ConsultationDraft` agrupa cocina, presupuesto y moneda para una integración futura. No hay formularios, envíos ni conexión a Supabase.
+Todos los importes y factores son ficticios, sin validez comercial. El navegador recalcula con `estimate(kitchen, catalog)` de `app/budget.ts` en cada cambio. Al recargar se usan las tarifas vigentes en el código. `app/BudgetView.tsx` presenta el rango y el desglose. `ConsultationDraft` agrupa cocina, presupuesto y moneda para una integración futura. No hay envíos ni conexión a Supabase.
 
 ### Actualización de precios
 
@@ -56,6 +56,14 @@ Las medidas iniciales son sugeridas. Se convierten los centímetros a metros. A 
 - Solo se cobran extras marcados. Una unidad de fregadero, grifería o kit organizador, un conjunto de electrodomésticos y un servicio por intervención seleccionada. Quien ya tiene aparatos deja esa opción sin marcar. El dibujo ilustrativo no añade costos.
 - Cada importe es cantidad × tarifa × factores aplicables. Se redondean sus extremos al guaraní más próximo tras aplicar −15 % y +25 % por defecto. Se suman los extremos de cada partida para obtener el rango, sin aplicar el margen de nuevo. Las cantidades visibles se muestran con hasta tres decimales.
 - Las tarifas pendientes, materiales por definir y conceptos sin geometría válida se enumeran fuera del cálculo. Sin forma o medidas solo se incluyen unidades y servicios independientes conocidos. Sin partidas calculables se indica evaluación profesional.
+
+## Cierre del presupuesto
+
+- La etapa 7 en `app/Final.tsx` reúne la vista 2D, el desglose, la edición, los servicios, la vista previa y la descarga. En `app/quote.ts`, Quote extiende ConsultationDraft con fecha local, referencia aleatoria y servicios profesionales. Se conserva la clave diana.kitchen.v1 y se añade project a los datos locales. Los diseños anteriores reciben una referencia al recuperarse. Cambiar opciones o servicios renueva la referencia. No hay archivo histórico de precios ni numeración fiscal.
+- Los seis servicios son intereses para una futura cotización personalizada. No se incorporan al cálculo ni generan entregables técnicos. La vista previa adapta el contenido a pantalla y el PDF lo pagina en A4. Ambos usan la misma configuración, el mismo resultado de estimate y una imagen derivada del SVG actual.
+- `app/quotePdf.ts` y jsPDF se cargan al descargar. Manrope 400 y 600 en public/fonts son instancias TTF de la fuente latina de Fontsource, con licencia OFL adjunta. La descarga funciona sin datos personales. La referencia se genera en un contexto seguro (HTTPS o localhost).
+- El formulario local usa Proposal para asociar datos de contacto y Quote. Los campos se descartan al cerrar. Antes de habilitar el envío hace falta un receptor real y validación del lado servidor. No guardar los datos personales en localStorage.
+- Verificar en 360, 390, 768 y 1440 px. Comparar rango, partidas, imagen y referencia al previsualizar y descargar. Probar medidas pendientes, todos los extras, restauración de servicios, edición, reinicio y validación del formulario.
 
 ## Validación
 

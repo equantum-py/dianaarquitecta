@@ -9,11 +9,12 @@ import {
   Maximize2,
   Minimize2,
   Box,
-  ChevronRight,
 } from "lucide-react";
 import { Sample } from "./Surface";
 import { estimate } from "./budget";
-import { Breakdown, Indicator } from "./BudgetView";
+import { newProject, services, type Project } from "./quote";
+import Final from "./Final";
+import { Indicator } from "./BudgetView";
 import Brand from "./Brand";
 import Preview from "./Preview";
 import {
@@ -60,12 +61,14 @@ function Plan({ index }: { index: number }) {
   );
 }
 export default function Configurator() {
+  const [project, save] = useState<Project | null>(null);
   const [k, set] = useState(initial),
     [step, go] = useState(0),
     [big, zoom] = useState(false),
     [ready, start] = useState(false);
   useEffect(() => {
     const restore = () => {
+      let current = newProject();
       try {
         const saved = JSON.parse(localStorage.getItem(key) || "null");
         if (
@@ -75,10 +78,25 @@ export default function Configurator() {
           saved.k.size.length === 3 &&
           Array.isArray(saved.k.options)
         ) {
+          const savedProject = saved.project;
+          if (
+            /^DA-[0-9A-F]{16}$/.test(savedProject?.reference) &&
+            typeof savedProject.date === "string" &&
+            Array.isArray(savedProject.services)
+          ) {
+            current = {
+              reference: savedProject.reference,
+              date: savedProject.date,
+              services: services
+                .map(([name]) => name)
+                .filter((name) => savedProject.services.includes(name)),
+            };
+          }
           set(saved.k);
           go(saved.step);
         }
       } catch {}
+      save(current);
       start(true);
     };
     restore();
@@ -86,10 +104,24 @@ export default function Configurator() {
   useEffect(() => {
     if (ready)
       try {
-        localStorage.setItem(key, JSON.stringify({ step, k }));
+        localStorage.setItem(key, JSON.stringify({ step, k, project }));
       } catch {}
-  }, [ready, k, step]);
-  const patch = (v: Partial<Kitchen>) => set({ ...k, ...v });
+  }, [ready, k, step, project]);
+  const patch = (v: Partial<Kitchen>) => {
+    set({ ...k, ...v });
+    save(newProject(project?.services));
+  };
+  function reset() {
+    if (
+      confirm(
+        "¿Borrar tu diseño y los servicios seleccionados para empezar de nuevo?",
+      )
+    ) {
+      set(initial);
+      save(newProject());
+      move(0);
+    }
+  }
   const ok = valid(k);
   function move(i: number) {
     go(i);
@@ -155,14 +187,7 @@ export default function Configurator() {
         <div className="wrap flex items-center justify-between">
           <Brand className="logo" />
           <span className="hidden sm:block">Configurador de cocinas</span>
-          <button
-            onClick={() => {
-              if (confirm("¿Borrar tus elecciones y volver al inicio?")) {
-                set(initial);
-                move(0);
-              }
-            }}
-          >
+          <button onClick={reset}>
             <RotateCcw size={16} />
             Reiniciar
           </button>
@@ -184,223 +209,213 @@ export default function Configurator() {
         ))}
         <progress aria-label="Progreso" value={step + 1} max={steps.length} />
       </nav>
-      <main className="wrap">
-        <section>
-          <div key={step} className="choices">
-            <h1>
-              {
-                [
-                  "Elegí la forma de tu cocina",
-                  "Medí tu espacio",
-                  "Puertas y acabados",
-                  "Mesada",
-                  "Muebles superiores",
-                  "Detalles y equipamiento",
-                  "Tu presupuesto",
-                ][step]
-              }
-            </h1>
-            {step === 1 && (
-              <p>Ingresá las medidas de tu cocina en centímetros.</p>
-            )}
-            {(step === 2 || step === 3) && (
-              <p>Muestras provisionales. Los tonos pueden variar.</p>
-            )}
-            {step === 4 && (
-              <p>Elegí la altura y el espacio para guardar tus cosas.</p>
-            )}
-            {step === 5 && (
-              <p>Marcá todo lo que querés incluir en tu cocina.</p>
-            )}
-            {step === 6 && <Breakdown budget={budget} />}
-            {step === 0 && (
-              <>
-                <p>¿Qué distribución se adapta mejor a tu espacio?</p>
-                <div className="plans grid grid-cols-2 gap-3">
-                  {shapes.map((v, i) => (
-                    <button
-                      key={v}
-                      aria-pressed={k.shape === i}
-                      onClick={() => patch({ shape: i })}
-                    >
-                      <Plan index={i} />
-                      {v}
-                      {k.shape === i && (
-                        <b>
-                          <Check size={14} />
-                        </b>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {step === 1 && (
-              <>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={k.unknown}
-                    onChange={() => patch({ unknown: !k.unknown })}
-                  />
-                  Todavía no conozco las medidas
-                </label>
-                {!k.unknown &&
-                  ["Largo", "Ancho", "Altura"].map((v, i) => {
-                    const min = limits(k.shape)[i],
-                      value = k.size[i];
-                    const update = (n: number) =>
-                      patch({ size: k.size.map((a, j) => (j === i ? n : a)) });
-                    return (
-                      <fieldset className="measure" key={v}>
-                        <legend>
-                          {v}{" "}
-                          <span>
-                            {min} a {max[i]} cm
-                          </span>
-                        </legend>
-                        <div className="flex gap-4">
-                          <input
-                            aria-label={v + " deslizante"}
-                            type="range"
-                            style={{
-                              backgroundSize:
-                                Math.max(
-                                  0,
-                                  Math.min(
-                                    100,
-                                    (100 * (value - min)) / (max[i] - min),
-                                  ),
-                                ) + "% 5px, 100% 5px",
-                            }}
-                            min={min}
-                            max={max[i]}
-                            value={value}
-                            onChange={(e) => update(+e.target.value)}
-                          />
-                          <div className="numeric">
+      {step === 6 && project ? (
+        <Final
+          quote={{ ...project, kitchen: k, budget, currency: "PYG" }}
+          move={move}
+          reset={reset}
+          select={(names) => save(newProject(names))}
+        />
+      ) : (
+        <main className="wrap">
+          <section>
+            <div key={step} className="choices">
+              <h1>
+                {
+                  [
+                    "Elegí la forma de tu cocina",
+                    "Medí tu espacio",
+                    "Puertas y acabados",
+                    "Mesada",
+                    "Muebles superiores",
+                    "Detalles y equipamiento",
+                    "Tu presupuesto",
+                  ][step]
+                }
+              </h1>
+              {step === 1 && (
+                <p>Ingresá las medidas de tu cocina en centímetros.</p>
+              )}
+              {(step === 2 || step === 3) && (
+                <p>Muestras provisionales. Los tonos pueden variar.</p>
+              )}
+              {step === 4 && (
+                <p>Elegí la altura y el espacio para guardar tus cosas.</p>
+              )}
+              {step === 5 && (
+                <p>Marcá todo lo que querés incluir en tu cocina.</p>
+              )}
+
+              {step === 0 && (
+                <>
+                  <p>¿Qué distribución se adapta mejor a tu espacio?</p>
+                  <div className="plans grid grid-cols-2 gap-3">
+                    {shapes.map((v, i) => (
+                      <button
+                        key={v}
+                        aria-pressed={k.shape === i}
+                        onClick={() => patch({ shape: i })}
+                      >
+                        <Plan index={i} />
+                        {v}
+                        {k.shape === i && (
+                          <b>
+                            <Check size={14} />
+                          </b>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === 1 && (
+                <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={k.unknown}
+                      onChange={() => patch({ unknown: !k.unknown })}
+                    />
+                    Todavía no conozco las medidas
+                  </label>
+                  {!k.unknown &&
+                    ["Largo", "Ancho", "Altura"].map((v, i) => {
+                      const min = limits(k.shape)[i],
+                        value = k.size[i];
+                      const update = (n: number) =>
+                        patch({
+                          size: k.size.map((a, j) => (j === i ? n : a)),
+                        });
+                      return (
+                        <fieldset className="measure" key={v}>
+                          <legend>
+                            {v}{" "}
+                            <span>
+                              {min} a {max[i]} cm
+                            </span>
+                          </legend>
+                          <div className="flex gap-4">
                             <input
-                              inputMode="numeric"
-                              aria-label={v}
-                              type="number"
+                              aria-label={v + " deslizante"}
+                              type="range"
+                              style={{
+                                backgroundSize:
+                                  Math.max(
+                                    0,
+                                    Math.min(
+                                      100,
+                                      (100 * (value - min)) / (max[i] - min),
+                                    ),
+                                  ) + "% 5px, 100% 5px",
+                              }}
                               min={min}
                               max={max[i]}
-                              value={value || ""}
+                              value={value}
                               onChange={(e) => update(+e.target.value)}
-                            />{" "}
-                            cm
+                            />
+                            <div className="numeric">
+                              <input
+                                inputMode="numeric"
+                                aria-label={v}
+                                type="number"
+                                min={min}
+                                max={max[i]}
+                                value={value || ""}
+                                onChange={(e) => update(+e.target.value)}
+                              />{" "}
+                              cm
+                            </div>
                           </div>
-                        </div>
-                      </fieldset>
-                    );
-                  })}
-                {!ok && (
-                  <p role="alert">
-                    Ingresá centímetros enteros dentro de los rangos indicados
-                    para esta distribución.
-                  </p>
-                )}
-              </>
-            )}
-            {step === 2 && (
-              <>
-                {group("material", "Material")}
-                {group("color", "Color", colors)}
-                {group("opening", "Apertura")}
-              </>
-            )}
-            {step === 3 && (
-              <>
-                {group("top", "Material")}
-                {group("tone", "Color", stone)}
-                {group("finish", "Acabado")}
-              </>
-            )}
-            {step === 4 && (
-              <>
-                {group("upper", "Altura")}
-                {checks(storage)}
-              </>
-            )}
-            {step === 5 && checks(extras)}
-            {step === 6 &&
-              data.map((v, i) => (
-                <button className="row" key={i} onClick={() => move(i)}>
-                  <div>
-                    <strong>
-                      {
-                        [
-                          "Distribución",
-                          "Medidas (largo × ancho × altura)",
-                          "Puertas y apertura",
-                          "Mesada y acabado",
-                          "Muebles superiores",
-                          "Equipamiento y servicios",
-                        ][i]
-                      }
-                    </strong>
-                    {v}
-                  </div>
-                  <ChevronRight size={16} />
+                        </fieldset>
+                      );
+                    })}
+                  {!ok && (
+                    <p role="alert">
+                      Ingresá centímetros enteros dentro de los rangos indicados
+                      para esta distribución.
+                    </p>
+                  )}
+                </>
+              )}
+              {step === 2 && (
+                <>
+                  {group("material", "Material")}
+                  {group("color", "Color", colors)}
+                  {group("opening", "Apertura")}
+                </>
+              )}
+              {step === 3 && (
+                <>
+                  {group("top", "Material")}
+                  {group("tone", "Color", stone)}
+                  {group("finish", "Acabado")}
+                </>
+              )}
+              {step === 4 && (
+                <>
+                  {group("upper", "Altura")}
+                  {checks(storage)}
+                </>
+              )}
+              {step === 5 && checks(extras)}
+            </div>
+            <footer>
+              <Indicator className="mobileBudget" budget={budget} />
+              {step > 0 && (
+                <button onClick={() => move(step - 1)}>
+                  <ArrowLeft size={18} />
+                  Anterior
+                </button>
+              )}
+              {step < 6 && (
+                <button
+                  className="next"
+                  disabled={step === 1 && !ok}
+                  onClick={() => move(step + 1)}
+                >
+                  {step === 5 ? "Ver mi cocina" : "Continuar"}
+                  <ArrowRight size={19} />
+                </button>
+              )}
+            </footer>
+          </section>
+          <aside className={big ? "big" : ""}>
+            <div className="canvas">
+              <div className="bar">
+                <Box size={18} />
+                Vista previa
+                <button
+                  aria-label={big ? "Reducir" : "Ampliar"}
+                  onClick={() => zoom(!big)}
+                >
+                  {big ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+                </button>
+              </div>
+              <Preview k={k} />
+              {!k.unknown && ok && <div className="dimensions">{data[1]}</div>}
+              <div className="caption">
+                {k.shape === 6
+                  ? "Distribución por definir"
+                  : k.unknown || !ok || step === 0
+                    ? "Medidas de referencia"
+                    : "Vista orientativa"}
+              </div>
+            </div>
+            <Indicator className="desktopBudget" budget={budget} />
+            <div className="strip">
+              {["Forma", "Medidas", "Puertas", "Mesada"].map((v, i) => (
+                <button key={v} disabled={i > 1 && !ok} onClick={() => move(i)}>
+                  <small>{v}</small>
+                  <span>
+                    {i === 2 && <i style={{ background: colors[k.color] }} />}
+                    {[data[0], ok ? data[1] : "Revisar", k.color, k.top][i]}
+                  </span>
                 </button>
               ))}
-          </div>
-          <footer>
-            <Indicator className="mobileBudget" budget={budget} />
-            {step > 0 && (
-              <button onClick={() => move(step - 1)}>
-                <ArrowLeft size={18} />
-                Anterior
-              </button>
-            )}
-            {step < 6 && (
-              <button
-                className="next"
-                disabled={step === 1 && !ok}
-                onClick={() => move(step + 1)}
-              >
-                {step === 5 ? "Ver presupuesto" : "Continuar"}
-                <ArrowRight size={19} />
-              </button>
-            )}
-          </footer>
-        </section>
-        <aside className={big ? "big" : ""}>
-          <div className="canvas">
-            <div className="bar">
-              <Box size={18} />
-              Vista previa
-              <button
-                aria-label={big ? "Reducir" : "Ampliar"}
-                onClick={() => zoom(!big)}
-              >
-                {big ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-              </button>
             </div>
-            <Preview k={k} />
-            {!k.unknown && ok && <div className="dimensions">{data[1]}</div>}
-            <div className="caption">
-              {k.shape === 6
-                ? "Distribución por definir"
-                : k.unknown || !ok || step === 0
-                  ? "Medidas de referencia"
-                  : "Vista orientativa"}
-            </div>
-          </div>
-          <Indicator className="desktopBudget" budget={budget} />
-          <div className="strip">
-            {["Forma", "Medidas", "Puertas", "Mesada"].map((v, i) => (
-              <button key={v} disabled={i > 1 && !ok} onClick={() => move(i)}>
-                <small>{v}</small>
-                <span>
-                  {i === 2 && <i style={{ background: colors[k.color] }} />}
-                  {[data[0], ok ? data[1] : "Revisar", k.color, k.top][i]}
-                </span>
-              </button>
-            ))}
-          </div>
-        </aside>
-      </main>
+          </aside>
+        </main>
+      )}
     </>
   );
 }

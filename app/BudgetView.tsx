@@ -1,8 +1,5 @@
-import { money, type Budget } from "./budget";
-
-function range({ min, max }: NonNullable<Budget["total"]>) {
-  return money(min) + " – " + money(max);
-}
+import type { Budget } from "./budget";
+import { quantity, range } from "./quote";
 export function Indicator({
   budget,
   className,
@@ -24,16 +21,10 @@ export function Indicator({
   );
 }
 
-const quantities = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 3 });
 export function Breakdown({ budget }: { budget: Budget }) {
   const { items, total, pending } = budget;
   return (
     <div className="breakdown">
-      <p className="notice">
-        Presupuesto orientativo de demostración. Los valores están sujetos a
-        confirmación de medidas, materiales, condiciones del espacio y
-        evaluación profesional.
-      </p>
       {pending.length > 0 && (
         <div className="pending">
           <h2>Por confirmar · fuera del cálculo</h2>
@@ -51,12 +42,7 @@ export function Breakdown({ budget }: { budget: Budget }) {
             <div className="cost" key={item.label}>
               <div>
                 {item.label}
-                <small>
-                  {quantities.format(item.quantity)}{" "}
-                  {item.unit === "unidad" && item.quantity > 1
-                    ? "unidades"
-                    : item.unit}
-                </small>
+                <small>{quantity(item)}</small>
               </div>
               <span>{range(item)}</span>
             </div>
@@ -69,8 +55,6 @@ export function Breakdown({ budget }: { budget: Budget }) {
           </div>
         </>
       )}
-      <h2>Tu cocina personalizada</h2>
-      <p>Revisá tus elecciones. Tocá cada sección para editarla.</p>
     </div>
   );
 }
