@@ -12,6 +12,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Sample } from "./Surface";
+import { estimate } from "./budget";
+import { Breakdown, Indicator } from "./BudgetView";
 import Preview from "./Preview";
 import {
   advice,
@@ -145,6 +147,7 @@ export default function Page() {
     ));
   }
   const data = summary(k);
+  const budget = estimate(k);
   return (
     <>
       <header>
@@ -206,7 +209,7 @@ export default function Page() {
                   "Mesada",
                   "Muebles superiores",
                   "Detalles y equipamiento",
-                  "Tu cocina personalizada",
+                  "Tu presupuesto",
                 ][step]
               }
             </h1>
@@ -222,9 +225,7 @@ export default function Page() {
             {step === 5 && (
               <p>Marcá todo lo que querés incluir en tu cocina.</p>
             )}
-            {step === 6 && (
-              <p>Revisá tus elecciones. Tocá cada sección para editarla.</p>
-            )}
+            {step === 6 && <Breakdown budget={budget} />}
             {step === 0 && (
               <>
                 <p>¿Qué distribución se adapta mejor a tu espacio?</p>
@@ -356,18 +357,9 @@ export default function Page() {
                   <ChevronRight size={16} />
                 </button>
               ))}
-            {step === 6 && (
-              <div className="estimate">
-                <strong>Presupuesto estimativo</strong>
-                <p>
-                  El presupuesto y las solicitudes de asesoramiento aún no están
-                  disponibles.
-                </p>
-                <button disabled>Solicitar asesoramiento personalizado</button>
-              </div>
-            )}
           </div>
           <footer>
+            <Indicator className="mobileBudget" budget={budget} />
             {step > 0 && (
               <button onClick={() => move(step - 1)}>
                 <ArrowLeft size={18} />
@@ -380,7 +372,7 @@ export default function Page() {
                 disabled={step === 1 && !ok}
                 onClick={() => move(step + 1)}
               >
-                {step === 5 ? "Ver resumen" : "Continuar"}
+                {step === 5 ? "Ver presupuesto" : "Continuar"}
                 <ArrowRight size={19} />
               </button>
             )}
@@ -408,6 +400,7 @@ export default function Page() {
                   : "Vista orientativa"}
             </div>
           </div>
+          <Indicator className="desktopBudget" budget={budget} />
           <div className="strip">
             {["Forma", "Medidas", "Puertas", "Mesada"].map((v, i) => (
               <button key={v} disabled={i > 1 && !ok} onClick={() => move(i)}>

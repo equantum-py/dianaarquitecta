@@ -412,21 +412,6 @@ progress,
   width: 18px;
   height: 18px;
 }
-.estimate {
-  margin-top: 16px;
-  background: var(--line);
-  border-radius: 14px;
-  padding: 14px;
-}
-.estimate button:disabled {
-  margin-top: 10px;
-  width: 100%;
-  justify-content: center;
-  background: white;
-  opacity: 1;
-  color: var(--dark);
-  border-radius: 8px;
-}
 .row svg {
   flex: none;
 }
@@ -675,5 +660,113 @@ body:has(.big) {
     margin-top: auto;
     border-top: 1px solid var(--line);
     flex: none;
+  }
+}
+.budget {
+  background: var(--dark);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 15px 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.budget strong {
+  font-size: clamp(16px, 1.35vw, 22px);
+  margin: 0;
+  letter-spacing: -0.35px;
+}
+.mobileBudget,
+.big .budget {
+  display: none;
+}
+.breakdown h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+.notice,
+.pending {
+  background: var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--ink);
+}
+.pending {
+  margin-top: 12px;
+  background: white;
+}
+.pending h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.pending ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cost small {
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--dark);
+}
+.cost span {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.25px;
+}
+.sum {
+  font-weight: 700;
+  color: var(--dark);
+  font-size: 16px;
+}
+.sum strong {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .desktopBudget {
+    display: none;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 6px 0;
+  }
+  .mobileBudget {
+    display: grid;
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 5px;
+    border-radius: 9px;
+    gap: 0;
+    font-size: 12px;
+  }
+  .mobileBudget strong {
+    font-size: 15px;
+  }
+  .next {
+    gap: 8px;
+    padding: 10px 6px;
+  }
+  .cost div {
+    width: 100%;
+    justify-content: space-between;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .drawing {
+    height: clamp(110px, 18dvh, 190px);
   }
 }
