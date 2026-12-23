@@ -1,13 +1,30 @@
-# Diana Arquitecta · Configurador de cocinas
+# Diana Arquitecta · Home V2 y configurador
 
-Asistente de siete pasos en la ruta raíz. Usa Next.js App Router, TypeScript, Tailwind CSS, Lucide y Manrope local. Probado con Node 24. Ejecutar `npm ci` y `npm run dev`. No requiere variables de entorno ni servicios externos.
+Sitio institucional con un configurador de cocinas de siete pasos en `/configurador`. Usa Next.js App Router, TypeScript, Tailwind CSS, Lucide y Manrope local. Probado con Node 24. Ejecutar `npm ci` y `npm run dev`. No requiere variables de entorno ni servicios externos.
 
-## Estructura
+## Navegación y recursos
+
+| Ruta | Contenido |
+| --- | --- |
+| / | Home V2 con cinco secciones |
+| /sobre-mi | Presentación provisional del estudio |
+| /servicios | Servicios propuestos y descripción |
+| /proyectos | Inspiración arquitectónica ilustrativa |
+| /contacto | Disponibilidad de los canales de asesoramiento |
+| /configurador | Asistente, vista 2D y presupuesto demostrativo |
+
+- `app/(site)` comparte cabecera, menú, pie y secciones. Navigation y Gallery gestionan el menú móvil y el carrusel. Las reglas de site.css se limitan a .institution y las del asistente a .configurator. Manrope se sirve localmente.
+- `app/seo.ts` centraliza rutas, dominio canónico, títulos, descripciones y Open Graph. Revisar el dominio si cambia producción. Sitemap y robots se generan desde `app/sitemap.ts` y `app/robots.ts`.
+- En `public/images` se guardan las capturas reales configurador.png (1440 px) y cocina.png (panel de vista previa en 390 px). Actualizarlas cuando cambie el asistente. Fotografías de referencia bajo [licencia Unsplash](https://unsplash.com/license): [fachada](https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3), [estudio](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d), [paisaje](https://images.unsplash.com/photo-1600607688969-a5bfcd646154) y [estructura](https://images.unsplash.com/photo-1497366754035-f200968a6e72).
+- Antes de identificar obras propias, sustituir las referencias de Gallery por fotografías autorizadas y textos confirmados. Diana debe validar presentación, servicios, datos profesionales, canales de contacto, redes y textos legales. No hay formularios ni enlaces a canales sin confirmar.
+- Comprobar las seis rutas, enlaces al configurador, menú móvil y carrusel. Verificar la persistencia al regresar del sitio al asistente en el mismo navegador y dominio.
+
+## Estructura del configurador
 
 - `app/model.ts` define Kitchen, catálogos, valores iniciales, rangos y resumen. Las medidas son largo, ancho y altura en cm enteros. Los mínimos por forma son orientativos y requieren revisión profesional. No garantizan viabilidad constructiva.
-- `app/page.tsx` controla navegación y selección. Guarda paso y cocina en localStorage bajo diana.kitchen.v1. Cambiar la versión al introducir cambios incompatibles. Reiniciar restaura los valores sugeridos.
+- `app/Configurator.tsx` controla navegación y selección. Guarda paso y cocina en localStorage bajo diana.kitchen.v1. Cambiar la versión al introducir cambios incompatibles. Reiniciar restaura los valores sugeridos.
 - `app/Preview.tsx` proyecta módulos en SVG desde Kitchen. La imagen es ilustrativa. Los accesorios de referencia no implican contratación. Al desconocer medidas se muestran proporciones iniciales. Sin forma definida se dibuja el ambiente vacío. El futuro visor Three.js podrá consumir el mismo objeto.
-- `app/style.css` centraliza paleta y estilos. La marca provisional está en la cabecera de page.tsx.
+- `app/style.css` centraliza paleta y estilos. La marca compartida está en `app/Brand.tsx`.
 
 ## Presupuesto orientativo en guaraníes
 

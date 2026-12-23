@@ -1,7 +1,8 @@
 import "@fontsource-variable/manrope";
+import { origin } from "./seo";
 import "./style.css";
 export const metadata = {
-  title: "Configura tu cocina · Diana Arquitecta",
+  metadataBase: new URL(origin),
   icons: { icon: "data:," },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

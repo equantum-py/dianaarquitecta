@@ -55,7 +55,7 @@ export function Surface({
           {Array.from({ length: 24 }, (_, i) => (
             <path
               key={i}
-              d={`M${i * 4} 0q${Math.sin(i) * 6} 18 0 32t0 32`}
+              d={`M${i * 4} 0q${(Math.sin(i) * 6).toFixed(5)} 18 0 32t0 32`}
               fill="none"
               stroke={i % 3 ? "#694322" : "white"}
               strokeWidth={i % 4 === 0 ? 2 : 0.8}

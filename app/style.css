@@ -1,18 +1,20 @@
 @import "tailwindcss";
-:root {
+.configurator {
+  min-height:100dvh;
   --olive: #78806b;
   --dark: #535d49;
   --ink: #252824;
   --line: #eae7df;
   --paper: #f8f7f2;
-}
-body {
+
   background: var(--paper);
   color: var(--ink);
   font:
     500 14px/1.45 "Manrope Variable",
     sans-serif;
 }
+body:has(.configurator .big){overflow:hidden}
+:where(.configurator) {
 .wrap {
   width: min(93%, 1536px);
   margin: auto;
@@ -422,9 +424,7 @@ progress,
 aside.big .strip {
   display: none;
 }
-body:has(.big) {
-  overflow: hidden;
-}
+
 @media (min-width: 1120px) {
   .samples {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -769,4 +769,6 @@ body:has(.big) {
   .drawing {
     height: clamp(110px, 18dvh, 190px);
   }
+}
+
 }
