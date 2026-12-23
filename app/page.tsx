@@ -11,8 +11,10 @@ import {
   Box,
   ChevronRight,
 } from "lucide-react";
+import { Sample } from "./Surface";
 import Preview from "./Preview";
 import {
+  advice,
   steps,
   shapes,
   fields,
@@ -95,17 +97,28 @@ export default function Page() {
     title: string,
     palette?: Record<string, string>,
   ) {
+    const visual = field !== "opening" && field !== "upper";
     return (
       <fieldset>
         <legend>{title}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className={visual ? "samples" : "flex flex-wrap gap-2"}>
           {fields[field].map((v) => (
             <button
               key={v}
               aria-pressed={k[field] === v}
               onClick={() => patch({ [field]: v })}
             >
-              {palette && <i style={{ background: palette[v] }} />}
+              {visual &&
+                (v === advice || v === "Otros materiales" ? (
+                  <HelpCircle size={23} />
+                ) : (
+                  <Sample name={v} color={palette?.[v]} />
+                ))}
+              {visual && k[field] === v && (
+                <b>
+                  <Check size={13} />
+                </b>
+              )}
               {v}
             </button>
           ))}
@@ -169,6 +182,7 @@ export default function Page() {
         {steps.map((v, i) => (
           <button
             key={v}
+            className={i < step ? "done" : ""}
             aria-label={v}
             aria-current={i === step ? "step" : undefined}
             disabled={i > 1 && !ok}
@@ -178,131 +192,186 @@ export default function Page() {
             <span>{v}</span>
           </button>
         ))}
+        <progress aria-label="Progreso" value={step + 1} max={steps.length} />
       </nav>
       <main className="wrap">
         <section>
-          <small>PASO 0{step + 1} / 07</small>
-          <h1>
-            {
-              [
-                "Forma de la cocina",
-                "Medidas del ambiente",
-                "Puertas y acabados",
-                "Encimera",
-                "Muebles superiores",
-                "Detalles y equipamiento",
-                "Tu cocina",
-              ][step]
-            }
-          </h1>
-          {step === 0 && (
-            <>
-              <p>Elige la distribución que mejor se adapte a tu espacio.</p>
-              <div className="plans grid grid-cols-2 gap-3">
-                {shapes.map((v, i) => (
-                  <button
-                    key={v}
-                    aria-pressed={k.shape === i}
-                    onClick={() => patch({ shape: i })}
-                  >
-                    <Plan index={i} />
-                    {v}
-                    {k.shape === i && (
-                      <b>
-                        <Check size={14} />
-                      </b>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={k.unknown}
-                  onChange={() => patch({ unknown: !k.unknown })}
-                />
-                Todavía no conozco las medidas
-              </label>
-              {!k.unknown &&
-                ["Largo", "Ancho", "Altura"].map((v, i) => {
-                  const min = limits(k.shape)[i],
-                    value = k.size[i];
-                  const update = (n: number) =>
-                    patch({ size: k.size.map((a, j) => (j === i ? n : a)) });
-                  return (
-                    <fieldset key={v}>
-                      <legend>
-                        {v} · {min} a {max[i]} cm
-                      </legend>
-                      <div className="flex gap-4">
-                        <input
-                          aria-label={v + " deslizante"}
-                          type="range"
-                          min={min}
-                          max={max[i]}
-                          value={value}
-                          onChange={(e) => update(+e.target.value)}
-                        />
-                        <input
-                          aria-label={v}
-                          type="number"
-                          min={min}
-                          max={max[i]}
-                          value={value || ""}
-                          onChange={(e) => update(+e.target.value)}
-                        />
-                      </div>
-                    </fieldset>
-                  );
-                })}
-              {!ok && (
-                <p role="alert">
-                  Ingresa centímetros enteros dentro de los rangos indicados
-                  para esta distribución.
-                </p>
-              )}
-            </>
-          )}
-          {step === 2 && (
-            <>
-              {group("material", "Material")}
-              {group("color", "Color", colors)}
-              {group("opening", "Apertura")}
-            </>
-          )}
-          {step === 3 && (
-            <>
-              {group("top", "Material")}
-              {group("tone", "Color", stone)}
-              {group("finish", "Acabado")}
-            </>
-          )}
-          {step === 4 && (
-            <>
-              {group("upper", "Altura")}
-              {checks(storage)}
-            </>
-          )}
-          {step === 5 && checks(extras)}
-          {step === 6 &&
-            data.map((v, i) => (
-              <button className="row" key={i} onClick={() => move(i)}>
-                <div>
-                  <strong>{steps[i]}</strong>
-                  {v}
+          <div key={step} className="choices">
+            <h1>
+              {
+                [
+                  "Elegí la forma de tu cocina",
+                  "Medí tu espacio",
+                  "Puertas y acabados",
+                  "Mesada",
+                  "Muebles superiores",
+                  "Detalles y equipamiento",
+                  "Tu cocina personalizada",
+                ][step]
+              }
+            </h1>
+            {step === 1 && (
+              <p>Ingresá las medidas de tu cocina en centímetros.</p>
+            )}
+            {(step === 2 || step === 3) && (
+              <p>Muestras provisionales. Los tonos pueden variar.</p>
+            )}
+            {step === 4 && (
+              <p>Elegí la altura y el espacio para guardar tus cosas.</p>
+            )}
+            {step === 5 && (
+              <p>Marcá todo lo que querés incluir en tu cocina.</p>
+            )}
+            {step === 6 && (
+              <p>Revisá tus elecciones. Tocá cada sección para editarla.</p>
+            )}
+            {step === 0 && (
+              <>
+                <p>¿Qué distribución se adapta mejor a tu espacio?</p>
+                <div className="plans grid grid-cols-2 gap-3">
+                  {shapes.map((v, i) => (
+                    <button
+                      key={v}
+                      aria-pressed={k.shape === i}
+                      onClick={() => patch({ shape: i })}
+                    >
+                      <Plan index={i} />
+                      {v}
+                      {k.shape === i && (
+                        <b>
+                          <Check size={14} />
+                        </b>
+                      )}
+                    </button>
+                  ))}
                 </div>
-                <ChevronRight size={16} />
-              </button>
-            ))}
+              </>
+            )}
+            {step === 1 && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={k.unknown}
+                    onChange={() => patch({ unknown: !k.unknown })}
+                  />
+                  Todavía no conozco las medidas
+                </label>
+                {!k.unknown &&
+                  ["Largo", "Ancho", "Altura"].map((v, i) => {
+                    const min = limits(k.shape)[i],
+                      value = k.size[i];
+                    const update = (n: number) =>
+                      patch({ size: k.size.map((a, j) => (j === i ? n : a)) });
+                    return (
+                      <fieldset className="measure" key={v}>
+                        <legend>
+                          {v}{" "}
+                          <span>
+                            {min} a {max[i]} cm
+                          </span>
+                        </legend>
+                        <div className="flex gap-4">
+                          <input
+                            aria-label={v + " deslizante"}
+                            type="range"
+                            style={{
+                              backgroundSize:
+                                Math.max(
+                                  0,
+                                  Math.min(
+                                    100,
+                                    (100 * (value - min)) / (max[i] - min),
+                                  ),
+                                ) + "% 5px, 100% 5px",
+                            }}
+                            min={min}
+                            max={max[i]}
+                            value={value}
+                            onChange={(e) => update(+e.target.value)}
+                          />
+                          <div className="numeric">
+                            <input
+                              inputMode="numeric"
+                              aria-label={v}
+                              type="number"
+                              min={min}
+                              max={max[i]}
+                              value={value || ""}
+                              onChange={(e) => update(+e.target.value)}
+                            />{" "}
+                            cm
+                          </div>
+                        </div>
+                      </fieldset>
+                    );
+                  })}
+                {!ok && (
+                  <p role="alert">
+                    Ingresá centímetros enteros dentro de los rangos indicados
+                    para esta distribución.
+                  </p>
+                )}
+              </>
+            )}
+            {step === 2 && (
+              <>
+                {group("material", "Material")}
+                {group("color", "Color", colors)}
+                {group("opening", "Apertura")}
+              </>
+            )}
+            {step === 3 && (
+              <>
+                {group("top", "Material")}
+                {group("tone", "Color", stone)}
+                {group("finish", "Acabado")}
+              </>
+            )}
+            {step === 4 && (
+              <>
+                {group("upper", "Altura")}
+                {checks(storage)}
+              </>
+            )}
+            {step === 5 && checks(extras)}
+            {step === 6 &&
+              data.map((v, i) => (
+                <button className="row" key={i} onClick={() => move(i)}>
+                  <div>
+                    <strong>
+                      {
+                        [
+                          "Distribución",
+                          "Medidas (largo × ancho × altura)",
+                          "Puertas y apertura",
+                          "Mesada y acabado",
+                          "Muebles superiores",
+                          "Equipamiento y servicios",
+                        ][i]
+                      }
+                    </strong>
+                    {v}
+                  </div>
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+            {step === 6 && (
+              <div className="estimate">
+                <strong>Presupuesto estimativo</strong>
+                <p>
+                  El presupuesto y las solicitudes de asesoramiento aún no están
+                  disponibles.
+                </p>
+                <button disabled>Solicitar asesoramiento personalizado</button>
+              </div>
+            )}
+          </div>
           <footer>
             {step > 0 && (
               <button onClick={() => move(step - 1)}>
                 <ArrowLeft size={18} />
-                Atrás
+                Anterior
               </button>
             )}
             {step < 6 && (
@@ -330,6 +399,7 @@ export default function Page() {
               </button>
             </div>
             <Preview k={k} />
+            {!k.unknown && ok && <div className="dimensions">{data[1]}</div>}
             <div className="caption">
               {k.shape === 6
                 ? "Distribución por definir"
@@ -339,7 +409,7 @@ export default function Page() {
             </div>
           </div>
           <div className="strip">
-            {["Forma", "Medidas", "Puertas", "Encimera"].map((v, i) => (
+            {["Forma", "Medidas", "Puertas", "Mesada"].map((v, i) => (
               <button key={v} disabled={i > 1 && !ok} onClick={() => move(i)}>
                 <small>{v}</small>
                 <span>

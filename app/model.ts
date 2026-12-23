@@ -2,7 +2,7 @@ export const steps = [
   "Forma",
   "Medidas",
   "Puertas",
-  "Encimera",
+  "Mesada",
   "Superiores",
   "Detalles",
   "Resumen",

@@ -15,4 +15,11 @@ El motor de presupuesto podrá recibir Kitchen, resolver materiales y extras con
 
 ## Validación
 
-Ejecutar `npm run typecheck`, `npm run lint`, `npm run build` y `npm start`. En Chromium comprobar los siete pasos, medidas inválidas, actualización del dibujo, resumen, recarga, retroceso y reinicio. Revisar consola y anchos 360, 390, 768 y 1440 px.
+Ejecutar `npm run typecheck`, `npm run lint`, `npm run build` y `npm start`. En Chromium comprobar los siete pasos, medidas inválidas, actualización del dibujo, resumen, recarga, retroceso y reinicio. Revisar consola y anchos 360, 390, 430, 768, 1280, 1440 y 1920 px.
+
+## Interfaz del bloque 2
+
+- Las tarjetas y la proyección isométrica comparten los patrones SVG originales de `app/Surface.tsx`. Las muestras son provisionales. La textura se combina con el color elegido en los frentes inferiores y la mesada. Los muebles altos conservan la madera de referencia.
+- Para sumar otra vista, consumir el mismo objeto Kitchen que recibe Preview. Los nombres internos y los valores de almacenamiento de la versión anterior siguen vigentes. La interfaz usa «Mesada» para el campo top.
+- En celulares de al menos 600 px de alto, las opciones se desplazan dentro del panel entre la vista y la navegación inferior. En ventanas más bajas se desplaza la página completa. En anchos menores a 1120 px se leen las tres medidas bajo el dibujo en lugar de cotas diagonales.
+- El resumen permite volver a cada etapa. El presupuesto queda sin importe y la solicitud de asesoramiento permanece deshabilitada hasta disponer de una integración real.

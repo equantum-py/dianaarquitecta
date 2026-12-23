@@ -1,3 +1,4 @@
+import { Surface } from "./Surface";
 import {
   colors,
   stone,
@@ -23,7 +24,7 @@ function box(
   return (
     <g
       stroke="#332714"
-      strokeOpacity=".32"
+      strokeOpacity=".24"
       strokeWidth=".85"
       strokeLinejoin="round"
     >
@@ -53,7 +54,7 @@ function box(
           [x + w, y, t],
         )}
         fill="#231905"
-        opacity=".17"
+        opacity=".12"
       />
       <polygon
         points={points(
@@ -73,7 +74,7 @@ export default function Preview({ k }: { k: Kitchen }) {
     Math.min(max[i], Math.max(n, limits(s)[i])),
   );
   const left = [1, 2, 4].includes(s);
-  const c = k.color === "Madera natural" ? "url(#oak)" : colors[k.color];
+  const c = "url(#doors)";
   const tall = k.options.includes(storage[0]),
     integrated = k.options.includes(storage[1]);
   function run(
@@ -105,6 +106,30 @@ export default function Preview({ k }: { k: Kitchen }) {
               height,
               fill,
             );
+      // Trazar detalles solo sobre el frente, sin proyectar tapas ni laterales.
+      const front = (
+        z: number,
+        height: number,
+        fill: string,
+        depth = 60,
+        gap = 0.6,
+      ) => {
+        const point = (offset: number, level: number): Point =>
+          side
+            ? [x + depth, y + i * u + offset, level]
+            : [x + i * u + offset, y + depth, level];
+        return (
+          <polygon
+            fill={fill}
+            points={points(
+              point(gap, z),
+              point(u - gap, z),
+              point(u - gap, z + height),
+              point(gap, z + height),
+            )}
+          />
+        );
+      };
       const column = wall && !side && i === n - 1 && (tall || integrated);
       const top = k.upper === "Hasta el techo" ? h : Math.min(h, 225);
       const sink = wall && !side && i === Math.floor((n - 1) / 2) && !column;
@@ -117,24 +142,29 @@ export default function Preview({ k }: { k: Kitchen }) {
       return (
         <g key={i}>
           {unit(0, 10, "#514e43", 56, 0, 0)}
-          {unit(10, column ? top - 10 : 77, c)}
+          {unit(10, column ? top - 10 : 78, c)}
           {column ? (
             <>
               {unit(133, top - 133, c)}
-              {integrated && unit(74, 50, "#343432", 61)}
+              {integrated && front(74, 50, "#343432", 61)}
             </>
           ) : (
             <>
+              {!hob && !sink && i % 2 === 0 && (
+                <>
+                  {front(35, 1.3, "#0005", 60.3)}
+                  {front(62, 1.3, "#0005", 60.3)}
+                </>
+              )}
               {k.opening !== "Push" &&
-                unit(
+                front(
                   k.opening === "Tiradores" ? 76 : 84,
                   3,
                   "#464337",
                   61,
-                  0,
                   k.opening === "Gola" ? 0 : u * 0.27,
                 )}
-              {unit(87, 6, stone[k.tone], 63, 0, 0)}
+              {unit(88, 5, "url(#worktop)", 63, 0, 0)}
               {sink && (
                 <>
                   {box(x + i * u + 7, y + 12, 93, u - 14, 39, 1, "#696b66")}
@@ -149,15 +179,15 @@ export default function Preview({ k }: { k: Kitchen }) {
               {hob && (
                 <>
                   {unit(93, 2, "#30312e", 54, 0, 5)}
-                  {unit(21, 53, "#343533", 61, 0, 3)}
-                  {unit(62, 3, "#aaa69a", 63, 0, 6)}
+                  {front(21, 53, "#343533", 61, 3)}
+                  {front(62, 3, "#aaa69a", 63, 6)}
                 </>
               )}
               {wall && k.upper !== "Sin muebles superiores" && (
                 <>
                   {unit(149, top - 149, "url(#oak)", 35)}
                   {k.options.includes("Iluminación LED") &&
-                    unit(146, 3, "#fff1ae", 34)}
+                    front(146, 3, "#fff1ae", 35)}
                 </>
               )}
             </>
@@ -175,6 +205,17 @@ export default function Preview({ k }: { k: Kitchen }) {
       viewBox={`${-b - 35} ${-h - 16} ${a + b + 70} ${h + (a + b) * 0.42 + 85}`}
     >
       <defs>
+        <Surface
+          id="doors"
+          material={k.color === "Madera natural" ? k.color : k.material}
+          color={colors[k.color]}
+        />
+        <Surface
+          id="worktop"
+          material={k.top}
+          color={stone[k.tone]}
+          finish={k.finish}
+        />
         <pattern id="oak" width="13" height="80" patternUnits="userSpaceOnUse">
           <rect width="13" height="80" fill="#d8b68e" />
           <path
@@ -196,7 +237,7 @@ export default function Preview({ k }: { k: Kitchen }) {
       {box(0, 0, 0, 4, b, h, "#fffdf7")}
       {s !== 6 && (
         <>
-          {left && box(0, 0, 0, 60, 60, 93, stone[k.tone])}
+          {left && box(0, 0, 0, 60, 60, 93, "url(#worktop)")}
           {left &&
             k.upper !== "Sin muebles superiores" &&
             box(
@@ -219,6 +260,7 @@ export default function Preview({ k }: { k: Kitchen }) {
       {!k.unknown &&
         [a, b].map((v, i) => (
           <g
+            className="dimension"
             key={i}
             transform={`translate(${i ? a + 14 : -b - 14} ${0.42 * (i ? a : b) + 14}) rotate(${i ? 157.22 : 22.78})`}
           >
@@ -228,10 +270,10 @@ export default function Preview({ k }: { k: Kitchen }) {
               stroke="#817c70"
             />
             <text
-              transform={`translate(${v * 0.542} ${i ? -10 : 21}) rotate(${i ? 180 : 0})`}
+              transform={`translate(${v * 0.542} ${i ? -12 : 28}) rotate(${i ? 180 : 0})`}
               textAnchor="middle"
-              fontSize={Math.max(11, (a + b) / 43)}
-              fill="#625f56"
+              fontSize={Math.max(16, (a + b) / 32)}
+              fill="#252824"
             >
               {v} cm
             </text>
